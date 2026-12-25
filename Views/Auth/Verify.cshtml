@@ -1,0 +1,22 @@
+@model OtpViewModel
+@{ ViewData["Title"] = "Verify sign-in"; }
+<div class="auth-page">
+    <div class="auth-card">
+        <div class="auth-logo">R</div>
+        <div class="eyebrow">TWO-STEP VERIFICATION</div>
+        <h1>Check your email.</h1>
+        <p class="muted">Enter the six-digit code sent to your account. It expires in five minutes.</p>
+        <form method="post">
+            @Html.AntiForgeryToken()
+            <div asp-validation-summary="ModelOnly" class="validation"></div>
+            <label asp-for="Code">Verification code</label><input asp-for="Code" inputmode="numeric" maxlength="6" placeholder="000000" class="otp-input" />
+            <span asp-validation-for="Code" class="validation"></span>
+            <button class="btn primary full">Verify and sign in →</button>
+        </form>
+        <form asp-controller="Auth" asp-action="Resend" method="post" class="resend-form">
+            @Html.AntiForgeryToken()
+            <button class="text-button">Send another code</button>
+        </form>
+        <a asp-action="Login" class="text-button">Back to sign in</a>
+    </div>
+</div>

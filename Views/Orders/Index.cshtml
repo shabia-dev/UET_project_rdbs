@@ -1,0 +1,7 @@
+@model IEnumerable<Order>
+@{ ViewData["Title"] = "Orders"; }
+<div class="welcome-row"><div><h1>Order management</h1><p class="muted">Create and track restaurant orders.</p></div><a class="btn primary" asp-action="Create">＋ New order</a></div>
+<div class="panel table-panel"><table><thead><tr><th>ORDER</th><th>CUSTOMER</th><th>TYPE</th><th>DATE</th><th>ITEMS</th><th>TOTAL</th><th>STATUS / UPDATE</th></tr></thead><tbody>
+@foreach (var o in Model) { <tr><td>#@o.Id.ToString("D4")</td><td>@o.CustomerName</td><td>@o.OrderType</td><td>@o.CreatedAt.ToLocalTime().ToString("dd MMM, hh:mm tt")</td><td>@o.Items.Sum(i => i.Quantity)</td><td>Rs @o.Total.ToString("N0")</td><td><form asp-action="UpdateStatus" method="post" class="inline-form">@Html.AntiForgeryToken()<input type="hidden" name="id" value="@o.Id"/><select name="status" class="small-select">@foreach(var s in new[]{"Pending","Preparing","Ready","Completed","Cancelled"}){<option selected="@(o.Status==s)" value="@s">@s</option>}</select><button class="btn small">Save</button></form></td></tr> }
+@if (!Model.Any()) { <tr><td colspan="7" class="empty-cell">No orders have been created.</td></tr> }
+</tbody></table></div>

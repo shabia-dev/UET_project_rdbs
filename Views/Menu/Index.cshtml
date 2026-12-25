@@ -1,0 +1,9 @@
+@model IEnumerable<MenuItem>
+@{ ViewData["Title"] = "Menu management"; }
+<div class="welcome-row"><div><h1>Menu management</h1><p class="muted">Manage the dishes available for ordering.</p></div></div>
+@if (User.IsInRole("Admin")) {
+<div class="panel form-panel compact"><h3>Add a menu item</h3><form asp-action="Save" method="post">@Html.AntiForgeryToken()<div class="form-grid"><div><label>Name</label><input name="Name" required maxlength="100"/></div><div><label>Category</label><input name="Category" required maxlength="60"/></div><div><label>Price (Rs)</label><input name="Price" type="number" min="1" step=".01" required/></div><div><label>Description</label><input name="Description" maxlength="300"/></div></div><button class="btn primary">＋ Add item</button></form></div>
+}
+<div class="panel table-panel"><table><thead><tr><th>ITEM</th><th>CATEGORY</th><th>DESCRIPTION</th><th>PRICE</th><th>AVAILABILITY</th><th></th></tr></thead><tbody>
+@foreach(var item in Model){<tr><td><b>@item.Name</b></td><td>@item.Category</td><td>@item.Description</td><td>Rs @item.Price.ToString("N0")</td><td><span class="status @(item.IsAvailable?"completed":"cancelled")">@(item.IsAvailable?"Available":"Unavailable")</span></td><td>@if(User.IsInRole("Admin") && item.IsAvailable){<form asp-action="Delete" method="post">@Html.AntiForgeryToken()<input type="hidden" name="id" value="@item.Id"/><button class="text-button danger">Mark unavailable</button></form>}</td></tr>}
+</tbody></table></div>

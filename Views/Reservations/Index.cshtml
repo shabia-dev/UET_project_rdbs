@@ -1,0 +1,8 @@
+@model IEnumerable<Reservation>
+@{ ViewData["Title"] = "Reservations"; }
+<div class="welcome-row"><div><h1>Reservations</h1><p class="muted">Record and review upcoming table reservations.</p></div></div>
+<div class="panel form-panel compact"><h3>Add reservation</h3><form asp-action="Create" method="post">@Html.AntiForgeryToken()<div class="form-grid"><div><label>Customer name</label><input name="CustomerName" required/></div><div><label>Phone</label><input name="Phone" required/></div><div><label>Date and time</label><input name="ReservationAt" type="datetime-local" required/></div><div><label>Guests</label><input name="GuestCount" type="number" min="1" max="30" value="2" required/></div></div><button class="btn primary">Add reservation</button></form></div>
+<div class="panel table-panel"><table><thead><tr><th>CUSTOMER</th><th>PHONE</th><th>DATE & TIME</th><th>GUESTS</th><th>STATUS</th></tr></thead><tbody>
+@foreach(var x in Model){<tr><td>@x.CustomerName</td><td>@x.Phone</td><td>@x.ReservationAt.ToString("dd MMM yyyy, hh:mm tt")</td><td>@x.GuestCount</td><td>@x.Status</td></tr>}
+@if(!Model.Any()){<tr><td colspan="5" class="empty-cell">No reservations recorded.</td></tr>}
+</tbody></table></div>

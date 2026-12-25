@@ -1,0 +1,10 @@
+@model IEnumerable<Ingredient>
+@{ ViewData["Title"] = "Inventory"; }
+<div class="welcome-row"><div><h1>Inventory</h1><p class="muted">Monitor ingredient quantities and reorder thresholds.</p></div></div>
+@if(User.IsInRole("Admin")) {
+<div class="panel form-panel compact"><h3>Add inventory item</h3><form asp-action="Save" method="post">@Html.AntiForgeryToken()<div class="form-grid"><div><label>Name</label><input name="Name" required/></div><div><label>Unit</label><input name="Unit" value="kg" required/></div><div><label>Quantity in stock</label><input name="QuantityInStock" type="number" min="0" step=".01" required/></div><div><label>Low-stock threshold</label><input name="ReorderLevel" type="number" min="0" step=".01" required/></div><div><label>Unit cost (Rs)</label><input name="UnitCost" type="number" min="0" step=".01" required/></div></div><button class="btn primary">＋ Add ingredient</button></form></div>
+}
+<div class="panel table-panel"><table><thead><tr><th>INGREDIENT</th><th>IN STOCK</th><th>REORDER LEVEL</th><th>UNIT COST</th><th>STATUS</th></tr></thead><tbody>
+@foreach(var x in Model){<tr><td><b>@x.Name</b></td><td>@x.QuantityInStock @x.Unit</td><td>@x.ReorderLevel @x.Unit</td><td>Rs @x.UnitCost.ToString("N2")</td><td><span class="status @(x.QuantityInStock <= x.ReorderLevel ? "pending":"completed")">@(x.QuantityInStock <= x.ReorderLevel ? "Low stock":"In stock")</span></td></tr>}
+@if(!Model.Any()){<tr><td colspan="5" class="empty-cell">No inventory records yet.</td></tr>}
+</tbody></table></div>

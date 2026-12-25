@@ -1,0 +1,11 @@
+@model CreateOrderViewModel
+@{ ViewData["Title"] = "New order"; }
+<div class="form-panel panel"><h2>Create an order</h2><p class="muted">Select a menu item and quantity. The order total is calculated from the menu price.</p>
+<form method="post">@Html.AntiForgeryToken()
+    <div asp-validation-summary="ModelOnly" class="validation"></div>
+    <label asp-for="CustomerName">Customer name</label><input asp-for="CustomerName" placeholder="Customer name"/><span asp-validation-for="CustomerName" class="validation"></span>
+    <label asp-for="OrderType">Order type</label><select asp-for="OrderType"><option>Dine-in</option><option>Takeaway</option><option>Delivery</option></select>
+    <label asp-for="MenuItemId">Menu item</label><select asp-for="MenuItemId" asp-items="ViewBag.MenuItems"><option value="">Select a dish</option></select><span asp-validation-for="MenuItemId" class="validation"></span>
+    <label asp-for="Quantity">Quantity</label><input asp-for="Quantity" type="number" min="1" max="50"/><span asp-validation-for="Quantity" class="validation"></span>
+    <div class="form-actions"><button class="btn primary">Create order</button><a class="btn secondary" asp-action="Index">Cancel</a></div>
+</form></div>

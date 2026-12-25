@@ -1,0 +1,16 @@
+@using System.Text.Json
+@{ ViewData["Title"] = "Analytics"; }
+<div class="welcome-row"><div><h1>Business analytics</h1><p class="muted">A 30-day view of sales performance, calculated from recorded orders.</p></div><span class="tag">LAST 30 DAYS</span></div>
+<div class="stats-grid three"><div class="stat-card"><span class="stat-label">REVENUE</span><strong>Rs @(((decimal)ViewBag.Revenue).ToString("N0"))</strong></div><div class="stat-card"><span class="stat-label">ORDERS</span><strong>@ViewBag.OrderCount</strong></div><div class="stat-card"><span class="stat-label">AVERAGE ORDER</span><strong>Rs @(((decimal)ViewBag.AverageOrder).ToString("N0"))</strong></div></div>
+<div class="panel chart-panel"><div class="panel-heading"><div><h3>Daily revenue</h3><p class="muted">Revenue by day over the last 30 days</p></div></div><canvas id="analyticsChart" height="100"></canvas></div>
+<div class="panel table-panel"><div class="panel-heading"><div><h3>Best-selling menu items</h3><p class="muted">Ranked by quantity sold</p></div></div><table><thead><tr><th>MENU ITEM</th><th>QUANTITY SOLD</th><th>REVENUE</th></tr></thead><tbody>
+@foreach(var x in (IEnumerable<dynamic>)ViewBag.TopItems){<tr><td>@x.Name</td><td>@x.Quantity</td><td>Rs @(((decimal)x.Revenue).ToString("N0"))</td></tr>}
+@if(!((IEnumerable<dynamic>)ViewBag.TopItems).Any()){<tr><td colspan="3" class="empty-cell">Analytics will populate as orders are entered.</td></tr>}
+</tbody></table></div>
+@section Scripts {
+<script>
+const labels=@Html.Raw(JsonSerializer.Serialize((string[])ViewBag.DailyLabels));
+const values=@Html.Raw(JsonSerializer.Serialize((decimal[])ViewBag.DailyValues));
+new Chart(document.getElementById('analyticsChart'),{type:'bar',data:{labels,datasets:[{label:'Revenue (Rs)',data:values,backgroundColor:'#df8a49',borderRadius:5}]},options:{responsive:true,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true},x:{grid:{display:false}}}}});
+</script>
+}

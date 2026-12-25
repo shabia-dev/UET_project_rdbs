@@ -1,0 +1,23 @@
+# Build files
+bin/
+obj/
+.vs/
+
+# Editor files
+.vscode/
+*.user
+*.suo
+
+# Local configuration and secrets
+appsettings.Development.json
+secrets.json
+
+# User-specific files
+*.log
+# Temporary local files
+README.local.md
+
+# Local database files
+*.mdf
+*.ldf
+*.db
