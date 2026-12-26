@@ -1,11 +1,208 @@
+
 @model CreateOrderViewModel
-@{ ViewData["Title"] = "New order"; }
-<div class="form-panel panel"><h2>Create an order</h2><p class="muted">Select a menu item and quantity. The order total is calculated from the menu price.</p>
-<form method="post">@Html.AntiForgeryToken()
-    <div asp-validation-summary="ModelOnly" class="validation"></div>
-    <label asp-for="CustomerName">Customer name</label><input asp-for="CustomerName" placeholder="Customer name"/><span asp-validation-for="CustomerName" class="validation"></span>
-    <label asp-for="OrderType">Order type</label><select asp-for="OrderType"><option>Dine-in</option><option>Takeaway</option><option>Delivery</option></select>
-    <label asp-for="MenuItemId">Menu item</label><select asp-for="MenuItemId" asp-items="ViewBag.MenuItems"><option value="">Select a dish</option></select><span asp-validation-for="MenuItemId" class="validation"></span>
-    <label asp-for="Quantity">Quantity</label><input asp-for="Quantity" type="number" min="1" max="50"/><span asp-validation-for="Quantity" class="validation"></span>
-    <div class="form-actions"><button class="btn primary">Create order</button><a class="btn secondary" asp-action="Index">Cancel</a></div>
-</form></div>
+@using RestaurantOperations.Models
+@using System.Globalization
+
+@{
+    ViewData["Title"] = "New order";
+    var menuItems = (IEnumerable<MenuItem>)ViewBag.MenuItems;
+    var orderItems = Model.Items ?? [new CreateOrderItemViewModel()];
+}
+
+<div class="form-panel panel">
+    <h2>Create an order</h2>
+    <p class="muted">Add multiple dishes to one customer order. The total updates automatically.</p>
+
+    <form method="post">
+        @Html.AntiForgeryToken()
+
+        <div asp-validation-summary="ModelOnly" class="validation"></div>
+
+        <label asp-for="CustomerName">Customer name</label>
+        <input asp-for="CustomerName" placeholder="Customer name" />
+        <span asp-validation-for="CustomerName" class="validation"></span>
+
+        <label asp-for="OrderType">Order type</label>
+        <select asp-for="OrderType">
+            <option value="Dine-in">Dine-in</option>
+            <option value="Takeaway">Takeaway</option>
+            <option value="Delivery">Delivery</option>
+        </select>
+        <span asp-validation-for="OrderType" class="validation"></span>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:24px; margin-bottom:12px;">
+            <div>
+                <h3 style="margin:0;">Order items</h3>
+                <p class="muted" style="margin:4px 0 0;">Select dishes and quantities.</p>
+            </div>
+            <button type="button" class="btn secondary" id="addItem">＋ Add item</button>
+        </div>
+
+        <div id="orderItems">
+            @for (int i = 0; i < orderItems.Count; i++)
+            {
+                <div class="order-item-row" style="display:grid; grid-template-columns:minmax(0, 2fr) minmax(90px, .7fr) minmax(100px, .8fr) auto; gap:12px; align-items:end; margin-bottom:14px; padding:14px; border:1px solid #edf0f2; border-radius:10px;">
+
+                    <div>
+                        <label>Menu item</label>
+                        <select name="Items[@i].MenuItemId" class="menu-select">
+                            <option value="">Select a dish</option>
+                            @foreach (var menu in menuItems)
+                            {
+                                <option value="@menu.Id"
+                                        data-price="@menu.Price.ToString(CultureInfo.InvariantCulture)"
+                                        selected="@(orderItems[i].MenuItemId == menu.Id ? "selected" : null)">
+                                    @menu.Name — Rs @menu.Price.ToString("N0")
+                                </option>
+                            }
+                        </select>
+                    </div>
+
+                    <div>
+                        <label>Quantity</label>
+                        <input name="Items[@i].Quantity"
+                               class="quantity-input"
+                               type="number"
+                               min="1"
+                               max="50"
+                               value="@orderItems[i].Quantity" />
+                    </div>
+
+                    <div>
+                        <label>Item total</label>
+                        <strong class="item-total">Rs 0</strong>
+                    </div>
+
+                    <div>
+                        <button type="button" class="btn secondary remove-item">Remove</button>
+                    </div>
+
+                </div>
+            }
+        </div>
+
+        <div style="display:flex; justify-content:flex-end; align-items:center; gap:16px; padding:18px 0; border-top:1px solid #edf0f2; margin-top:12px;">
+            <span class="muted">Order total</span>
+            <strong id="orderTotal" style="font-size:1.5rem;">Rs 0</strong>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn primary">Create order</button>
+            <a class="btn secondary" asp-action="Index">Cancel</a>
+        </div>
+    </form>
+</div>
+
+<template id="orderItemTemplate">
+    <div class="order-item-row" style="display:grid; grid-template-columns:minmax(0, 2fr) minmax(90px, .7fr) minmax(100px, .8fr) auto; gap:12px; align-items:end; margin-bottom:14px; padding:14px; border:1px solid #edf0f2; border-radius:10px;">
+
+        <div>
+            <label>Menu item</label>
+            <select name="Items[__index__].MenuItemId" class="menu-select">
+                <option value="">Select a dish</option>
+                @foreach (var menu in menuItems)
+                {
+                    <option value="@menu.Id"
+                            data-price="@menu.Price.ToString(CultureInfo.InvariantCulture)">
+                        @menu.Name — Rs @menu.Price.ToString("N0")
+                    </option>
+                }
+            </select>
+        </div>
+
+        <div>
+            <label>Quantity</label>
+            <input name="Items[__index__].Quantity"
+                   class="quantity-input"
+                   type="number"
+                   min="1"
+                   max="50"
+                   value="1" />
+        </div>
+
+        <div>
+            <label>Item total</label>
+            <strong class="item-total">Rs 0</strong>
+        </div>
+
+        <div>
+            <button type="button" class="btn secondary remove-item">Remove</button>
+        </div>
+
+    </div>
+</template>
+
+@section Scripts {
+<script>
+    const container = document.getElementById('orderItems');
+    const template = document.getElementById('orderItemTemplate');
+    const addButton = document.getElementById('addItem');
+
+    function updateTotal() {
+        let orderTotal = 0;
+
+        container.querySelectorAll('.order-item-row').forEach(row => {
+            const select = row.querySelector('.menu-select');
+            const quantityInput = row.querySelector('.quantity-input');
+            const selectedOption = select.options[select.selectedIndex];
+
+            const price = Number(selectedOption?.dataset.price || 0);
+            const quantity = Math.max(0, Number(quantityInput.value) || 0);
+            const itemTotal = price * quantity;
+
+            row.querySelector('.item-total').textContent =
+                'Rs ' + itemTotal.toLocaleString('en-PK');
+
+            orderTotal += itemTotal;
+        });
+
+        document.getElementById('orderTotal').textContent =
+            'Rs ' + orderTotal.toLocaleString('en-PK');
+    }
+
+    function renumberRows() {
+        container.querySelectorAll('.order-item-row').forEach((row, index) => {
+            row.querySelector('.menu-select').name = `Items[${index}].MenuItemId`;
+            row.querySelector('.quantity-input').name = `Items[${index}].Quantity`;
+        });
+    }
+
+    addButton.addEventListener('click', () => {
+        const newRow = template.content.cloneNode(true);
+        container.appendChild(newRow);
+        renumberRows();
+        updateTotal();
+    });
+
+    container.addEventListener('change', event => {
+        if (event.target.matches('.menu-select, .quantity-input')) {
+            updateTotal();
+        }
+    });
+
+    container.addEventListener('input', event => {
+        if (event.target.matches('.quantity-input')) {
+            updateTotal();
+        }
+    });
+
+    container.addEventListener('click', event => {
+        if (event.target.matches('.remove-item')) {
+            const rows = container.querySelectorAll('.order-item-row');
+
+            if (rows.length > 1) {
+                event.target.closest('.order-item-row').remove();
+                renumberRows();
+            } else {
+                const row = rows[0];
+                row.querySelector('.menu-select').value = '';
+                row.querySelector('.quantity-input').value = 1;
+            }
+
+            updateTotal();
+        }
+    });
+
+    updateTotal();
+</script>
+}

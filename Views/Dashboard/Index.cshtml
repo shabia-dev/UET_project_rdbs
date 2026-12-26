@@ -1,31 +1,249 @@
 @using System.Text.Json
-@{ ViewData["Title"] = "Dashboard"; }
-<div class="welcome-row"><div><h1>Good @(DateTime.Now.Hour < 12 ? "morning" : DateTime.Now.Hour < 17 ? "afternoon" : "evening"), @User.Identity!.Name?.Split('@')[0].</h1><p class="muted">Here's what's happening at your restaurant today.</p></div><a class="btn primary" asp-controller="Orders" asp-action="Create">＋ New order</a></div>
-<div class="stats-grid">
-    <div class="stat-card"><span class="stat-label">TODAY'S REVENUE</span><strong>Rs @(((decimal)ViewBag.TodayRevenue).ToString("N0"))</strong><small class="stat-note">Completed and active orders</small><span class="stat-icon">↗</span></div>
-    <div class="stat-card"><span class="stat-label">TODAY'S ORDERS</span><strong>@ViewBag.TodayOrders</strong><small class="stat-note">Orders recorded today</small><span class="stat-icon">▤</span></div>
-    <div class="stat-card"><span class="stat-label">IN PROGRESS</span><strong>@ViewBag.PendingOrders</strong><small class="stat-note">Pending or being prepared</small><span class="stat-icon">◷</span></div>
-    <div class="stat-card"><span class="stat-label">ACTIVE MENU ITEMS</span><strong>@ViewBag.MenuCount</strong><small class="stat-note">Available to order</small><span class="stat-icon">☷</span></div>
+@using RestaurantOperations.Models
+
+@{
+    ViewData["Title"] = "Dashboard";
+    var reservations = (IEnumerable<Reservation>)ViewBag.TodayReservations;
+}
+
+<div class="welcome-row">
+    <div>
+        <h1>Good @(DateTime.Now.Hour < 12 ? "morning" : DateTime.Now.Hour < 17 ? "afternoon" : "evening"), @User.Identity!.Name?.Split('@')[0].</h1>
+        <p class="muted">Here's what's happening at your restaurant today.</p>
+    </div>
+    <a class="btn primary" asp-controller="Orders" asp-action="Create">＋ New order</a>
 </div>
-<div class="content-grid">
-    <div class="panel chart-panel"><div class="panel-heading"><div><h3>Revenue overview</h3><p class="muted">Daily revenue · Last 7 days</p></div><span class="tag">LIVE DATA</span></div><canvas id="revenueChart" height="110"></canvas></div>
-    <div class="panel"><div class="panel-heading"><div><h3>Popular items</h3><p class="muted">By quantity ordered</p></div></div>
-        @foreach (var item in (IEnumerable<dynamic>)ViewBag.TopItems) { <div class="popular-row"><span>@item.Name</span><b>@item.Quantity sold</b></div> }
-        @if (((IEnumerable<dynamic>)ViewBag.TopItems).Count() == 0) { <p class="muted">Popular items will appear when orders are recorded.</p> }
+
+<!-- MAIN ANALYTICS -->
+<div class="stats-grid">
+    <div class="stat-card">
+        <span class="stat-label">TODAY'S REVENUE</span>
+        <strong>Rs @(((decimal)ViewBag.TodayRevenue).ToString("N0"))</strong>
+        <small class="stat-note">Non-cancelled orders</small>
+        <span class="stat-icon">↗</span>
+    </div>
+    <div class="stat-card">
+        <span class="stat-label">TODAY'S ORDERS</span>
+        <strong>@ViewBag.TodayOrders</strong>
+        <small class="stat-note">Orders recorded today</small>
+        <span class="stat-icon">▤</span>
+    </div>
+    <div class="stat-card">
+        <span class="stat-label">IN PROGRESS</span>
+        <strong>@ViewBag.PendingOrders</strong>
+        <small class="stat-note">Pending or being prepared</small>
+        <span class="stat-icon">◷</span>
+    </div>
+    <div class="stat-card">
+        <span class="stat-label">ACTIVE MENU ITEMS</span>
+        <strong>@ViewBag.MenuCount</strong>
+        <small class="stat-note">Available to order</small>
+        <span class="stat-icon">☷</span>
     </div>
 </div>
-<div class="panel table-panel"><div class="panel-heading"><div><h3>Recent orders</h3><p class="muted">Latest activity across your restaurant</p></div><a asp-controller="Orders" asp-action="Index" class="text-link">View all →</a></div>
-<table><thead><tr><th>ORDER</th><th>CUSTOMER</th><th>TYPE</th><th>TIME</th><th>STATUS</th><th>TOTAL</th></tr></thead><tbody>
-@foreach (Order order in (IEnumerable<Order>)ViewBag.RecentOrders) { <tr><td>#@order.Id.ToString("D4")</td><td>@order.CustomerName</td><td>@order.OrderType</td><td>@order.CreatedAt.ToLocalTime().ToString("hh:mm tt")</td><td><span class="status @order.Status.ToLower()">@order.Status</span></td><td>Rs @order.Total.ToString("N0")</td></tr> }
-@if (((IEnumerable<Order>)ViewBag.RecentOrders).Count() == 0) { <tr><td colspan="6" class="empty-cell">No orders yet. Create your first order to populate the dashboard.</td></tr> }
-</tbody></table></div>
+
+<!-- REVENUE AND POPULAR ITEMS -->
+<div class="content-grid" style="margin-top:24px;">
+    <div class="panel chart-panel">
+        <div class="panel-heading">
+            <div>
+                <h3>Revenue overview</h3>
+                <p class="muted">Daily revenue · Last 30 days</p>
+            </div>
+            <span class="tag">LIVE DATA</span>
+        </div>
+        <canvas id="revenueChart" height="110"></canvas>
+    </div>
+
+    <div class="panel">
+        <div class="panel-heading">
+            <div>
+                <h3>Popular items</h3>
+                <p class="muted">By quantity ordered</p>
+            </div>
+        </div>
+
+        @foreach (var item in (IEnumerable<dynamic>)ViewBag.TopItems)
+        {
+            <div class="popular-row">
+                <span>@item.Name</span>
+                <b>@item.Quantity sold</b>
+            </div>
+        }
+
+        @if (!((IEnumerable<dynamic>)ViewBag.TopItems).Any())
+        {
+            <p class="muted">Popular items will appear when orders are recorded.</p>
+        }
+    </div>
+</div>
+
+<!-- RESTAURANT OPERATIONS -->
+<div style="margin:32px 0 14px;">
+    <h2>Restaurant overview</h2>
+    <p class="muted">Today's guest expectations and order distribution.</p>
+</div>
+
+<div class="stats-grid">
+    <div class="stat-card">
+        <span class="stat-label">TODAY'S RESERVATIONS</span>
+        <strong>@ViewBag.ReservationCount</strong>
+        <small class="stat-note">Non-cancelled bookings</small>
+        <span class="stat-icon">▣</span>
+    </div>
+
+    <div class="stat-card">
+        <span class="stat-label">EXPECTED GUESTS</span>
+        <strong>@ViewBag.ExpectedGuests</strong>
+        <small class="stat-note">Guests from today's bookings</small>
+        <span class="stat-icon">♙</span>
+    </div>
+
+    <div class="stat-card">
+        <span class="stat-label">DINE-IN ORDERS</span>
+        <strong>@ViewBag.DineInOrders</strong>
+        <small class="stat-note">Today's non-cancelled orders</small>
+        <span class="stat-icon">♧</span>
+    </div>
+
+    <div class="stat-card">
+        <span class="stat-label">TAKEAWAY ORDERS</span>
+        <strong>@ViewBag.TakeawayOrders</strong>
+        <small class="stat-note">Today's non-cancelled orders</small>
+        <span class="stat-icon">▣</span>
+    </div>
+
+    <div class="stat-card">
+        <span class="stat-label">DELIVERY ORDERS</span>
+        <strong>@ViewBag.DeliveryOrders</strong>
+        <small class="stat-note">Today's non-cancelled orders</small>
+        <span class="stat-icon">➜</span>
+    </div>
+</div>
+
+<!-- TODAY'S RESERVATION SCHEDULE -->
+<div class="panel table-panel" style="margin-top:24px;">
+    <div class="panel-heading">
+        <div>
+            <h3>Today's reservations</h3>
+            <p class="muted">Expected guests and booking schedule</p>
+        </div>
+        <a asp-controller="Reservations" asp-action="Index" class="text-link">Manage reservations →</a>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>CUSTOMER</th>
+                <th>TIME</th>
+                <th>GUESTS</th>
+                <th>PHONE</th>
+                <th>STATUS</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var reservation in reservations)
+            {
+                <tr>
+                    <td>@reservation.CustomerName</td>
+                    <td>@reservation.ReservationAt.ToString("hh:mm tt")</td>
+                    <td>@reservation.GuestCount</td>
+                    <td>@reservation.Phone</td>
+                    <td>
+                        <span class="status @reservation.Status.ToLower()">
+                            @reservation.Status
+                        </span>
+                    </td>
+                </tr>
+            }
+
+            @if (!reservations.Any())
+            {
+                <tr>
+                    <td colspan="5" class="empty-cell">
+                        No reservations scheduled for today.
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+<!-- RECENT ORDERS -->
+<div class="panel table-panel" style="margin-top:24px;">
+    <div class="panel-heading">
+        <div>
+            <h3>Recent orders</h3>
+            <p class="muted">Latest activity across your restaurant</p>
+        </div>
+        <a asp-controller="Orders" asp-action="Index" class="text-link">View all →</a>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>ORDER</th>
+                <th>CUSTOMER</th>
+                <th>TYPE</th>
+                <th>TIME</th>
+                <th>STATUS</th>
+                <th>TOTAL</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (Order order in (IEnumerable<Order>)ViewBag.RecentOrders)
+            {
+                <tr>
+                    <td>#@order.Id.ToString("D4")</td>
+                    <td>@order.CustomerName</td>
+                    <td>@order.OrderType</td>
+                    <td>@order.CreatedAt.ToLocalTime().ToString("hh:mm tt")</td>
+                    <td>
+                        <span class="status @order.Status.ToLower()">@order.Status</span>
+                    </td>
+                    <td>Rs @order.Total.ToString("N0")</td>
+                </tr>
+            }
+
+            @if (!((IEnumerable<Order>)ViewBag.RecentOrders).Any())
+            {
+                <tr>
+                    <td colspan="6" class="empty-cell">
+                        No orders yet. Create your first order to populate the dashboard.
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
 @section Scripts {
 <script>
-const labels = @Html.Raw(JsonSerializer.Serialize((string[])ViewBag.ChartLabels));
-const values = @Html.Raw(JsonSerializer.Serialize((decimal[])ViewBag.ChartValues));
-new Chart(document.getElementById('revenueChart'), {
- type:'line', data:{labels, datasets:[{label:'Revenue (Rs)',data:values,borderColor:'#df8a49',backgroundColor:'rgba(223,138,73,.12)',fill:true,tension:.35,pointRadius:3}]},
- options:{responsive:true,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,grid:{color:'#edf0f2'}},x:{grid:{display:false}}}}
-});
+    const labels = @Html.Raw(JsonSerializer.Serialize((string[])ViewBag.ChartLabels));
+    const values = @Html.Raw(JsonSerializer.Serialize((decimal[])ViewBag.ChartValues));
+
+    new Chart(document.getElementById('revenueChart'), {
+        type: 'line',
+        data: {
+            labels,
+            datasets: [{
+                label: 'Revenue (Rs)',
+                data: values,
+                borderColor: '#df8a49',
+                backgroundColor: 'rgba(223,138,73,.12)',
+                fill: true,
+                tension: .35,
+                pointRadius: 3
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: { legend: { display: false } },
+            scales: {
+                y: { beginAtZero: true, grid: { color: '#edf0f2' } },
+                x: { grid: { display: false } }
+            }
+        }
+    });
 </script>
 }
