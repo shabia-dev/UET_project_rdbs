@@ -1,0 +1,60 @@
+
+@model PublicCheckoutViewModel
+
+@{
+    Layout = "_PublicLayout";
+    ViewData["Title"] = "Checkout";
+}
+
+<section class="page-heading">
+    <div class="eyebrow">One Last Step</div>
+    <h1>Complete Your Order</h1>
+    <p>Enter your details and we'll take care of the rest.</p>
+</section>
+
+<section class="form-container">
+    <form asp-controller="Home"
+          asp-action="PlaceOrder"
+          method="post"
+          id="checkout-form">
+
+        @Html.AntiForgeryToken()
+
+        <div asp-validation-summary="All" class="validation-summary"></div>
+
+        <div class="form-group">
+            <label asp-for="CustomerName">Full Name</label>
+            <input asp-for="CustomerName" placeholder="Enter your name" />
+            <span asp-validation-for="CustomerName" class="field-error"></span>
+        </div>
+
+        <div class="form-group">
+            <label asp-for="CustomerPhone">Phone Number</label>
+            <input asp-for="CustomerPhone" placeholder="Enter your phone number" />
+            <span asp-validation-for="CustomerPhone" class="field-error"></span>
+        </div>
+
+        <div class="form-group">
+            <label asp-for="OrderType">Order Type</label>
+            <select asp-for="OrderType">
+                <option value="Takeaway">Takeaway</option>
+                <option value="Dine-in">Dine-in</option>
+                <option value="Delivery">Delivery</option>
+            </select>
+            <span asp-validation-for="OrderType" class="field-error"></span>
+        </div>
+
+        <div class="form-group" id="delivery-address" style="display:none;">
+            <label asp-for="DeliveryAddress">Delivery Address</label>
+            <textarea asp-for="DeliveryAddress"
+                      placeholder="Enter your complete delivery address"></textarea>
+            <span asp-validation-for="DeliveryAddress" class="field-error"></span>
+        </div>
+
+        <div id="checkout-items"></div>
+
+        <button type="submit" class="btn-gold">
+            PLACE MY ORDER
+        </button>
+    </form>
+</section>

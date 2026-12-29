@@ -1,0 +1,55 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - The Ember Table</title>
+    <meta name="description" content="Discover The Ember Table. Explore our menu, reserve a table, and order your favourites." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="~/css/public.css" asp-append-version="true" />
+</head>
+<body>
+    <header class="public-header">
+        <a class="brand" asp-controller="Home" asp-action="Index">
+            <span class="brand-mark">ET</span>
+            <span class="brand-name">THE EMBER TABLE</span>
+        </a>
+
+        <nav class="public-nav">
+            <a asp-controller="Home" asp-action="Index">Home</a>
+            <a asp-controller="Home" asp-action="Menu">Our Menu</a>
+            <a asp-controller="Home" asp-action="Reservations">Reservations</a>
+            <a asp-controller="Home" asp-action="Cart">
+                Cart (<span class="cart-count">0</span>)
+            </a>
+        </nav>
+
+        <a class="header-order-btn" asp-controller="Home" asp-action="Menu">
+            Order Now
+        </a>
+    </header>
+
+    <main>
+        @RenderBody()
+    </main>
+
+    <footer class="public-footer">
+        <div>
+            <h3>THE EMBER TABLE</h3>
+            <p>Good food. Warm moments. Memorable experiences.</p>
+        </div>
+        <div class="footer-links">
+            <a asp-controller="Home" asp-action="Menu">Menu</a>
+            <a asp-controller="Home" asp-action="Reservations">Reservations</a>
+            <a asp-controller="Auth" asp-action="Login">Staff Login</a>
+        </div>
+        <p class="copyright">© @DateTime.Now.Year The Ember Table. All rights reserved.</p>
+    </footer>
+
+    <script src="~/js/public.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

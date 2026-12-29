@@ -1,0 +1,63 @@
+
+@model Reservation
+
+@{
+    Layout = "_PublicLayout";
+    ViewData["Title"] = "Reservations";
+}
+
+<section class="page-heading">
+    <div class="eyebrow">Your Table Awaits</div>
+    <h1>Make a Reservation</h1>
+    <p>Choose your preferred date and let us prepare for your visit.</p>
+</section>
+
+<section class="form-container">
+
+    @if (TempData["ReservationSuccess"] != null)
+    {
+        <div class="success-message">
+            @TempData["ReservationSuccess"]
+        </div>
+    }
+
+    <form asp-controller="Home"
+          asp-action="BookReservation"
+          method="post">
+
+        @Html.AntiForgeryToken()
+
+        <div asp-validation-summary="All" class="validation-summary"></div>
+
+        <div class="form-group">
+            <label asp-for="CustomerName">Full Name</label>
+            <input asp-for="CustomerName" placeholder="Enter your name" />
+            <span asp-validation-for="CustomerName" class="field-error"></span>
+        </div>
+
+        <div class="form-group">
+            <label asp-for="Phone">Phone Number</label>
+            <input asp-for="Phone" placeholder="Enter your phone number" />
+            <span asp-validation-for="Phone" class="field-error"></span>
+        </div>
+
+        <div class="form-group">
+            <label asp-for="ReservationAt">Date and Time</label>
+            <input asp-for="ReservationAt"
+            type="datetime-local"
+            step="60"
+            class="reservation-datetime" />
+            <span asp-validation-for="ReservationAt" class="field-error"></span>
+        </div>
+
+        <div class="form-group">
+            <label asp-for="GuestCount">Number of Guests</label>
+            <input asp-for="GuestCount" type="number" min="1" max="30" value="2" />
+            <span asp-validation-for="GuestCount" class="field-error"></span>
+        </div>
+
+        <button type="submit" class="btn-gold">
+            RESERVE MY TABLE
+        </button>
+    </form>
+</section>

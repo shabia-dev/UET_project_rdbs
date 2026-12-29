@@ -1,0 +1,22 @@
+
+@{
+    Layout = "_PublicLayout";
+    ViewData["Title"] = "Your Cart";
+}
+
+<section class="page-heading">
+    <div class="eyebrow">Almost Time to Eat</div>
+    <h1>Your Shopping Cart</h1>
+    <p>Review your selections before checking out.</p>
+</section>
+
+<section class="cart-container">
+    <div id="cart-items"></div>
+
+    <div class="cart-total">
+        <h2>Total: <span id="cart-total">Rs 0</span></h2>
+        <a class="btn-gold" asp-controller="Home" asp-action="Checkout">
+            PROCEED TO CHECKOUT
+        </a>
+    </div>
+</section>

@@ -1,0 +1,78 @@
+
+@model IEnumerable<MenuItem>
+
+@{
+    Layout = "_PublicLayout";
+    ViewData["Title"] = "Our Menu";
+}
+
+<section class="page-heading">
+    <div class="eyebrow">Fresh From Our Kitchen</div>
+    <h1>Explore Our Menu</h1>
+    <p>Discover something you'll love.</p>
+</section>
+
+<section class="section">
+
+    @if (!Model.Any())
+    {
+        <div class="empty-message">
+            <h2>Our menu is being updated.</h2>
+            <p>Please check back soon.</p>
+        </div>
+    }
+    else
+    {
+        @foreach (var category in Model.GroupBy(x => x.Category))
+        {
+            <div style="margin-bottom:55px;">
+                <div class="section-heading">
+                    <h2>@category.Key</h2>
+                </div>
+
+                <div class="menu-grid">
+                    @foreach (var item in category)
+                    {
+                        var imagePath = string.IsNullOrWhiteSpace(item.ImagePath)
+                            ? "/images/menu/default.jpg"
+                            : item.ImagePath;
+
+                        <article class="menu-card">
+                            <img src="@imagePath"
+                                 alt="@item.Name"
+                                 loading="lazy" />
+
+                            <div class="menu-card-content">
+                                <span class="menu-category">
+                                    @item.Category
+                                </span>
+
+                                <h3>@item.Name</h3>
+
+                                <p class="menu-description">
+                                    @item.Description
+                                </p>
+
+                                <div class="menu-card-bottom">
+                                    <span class="menu-price">
+                                        Rs @item.Price.ToString("N0")
+                                    </span>
+
+                                    <button type="button"
+                                            class="add-cart-btn"
+                                            data-name="@item.Name"
+                                            data-price="@item.Price"
+                                            data-image="@imagePath"
+                                            onclick="addToCart(@item.Id, this.dataset.name, Number(this.dataset.price), this.dataset.image)">
+                                        + Add to Cart
+                                    </button>
+                                </div>
+                            </div>
+                        </article>
+                    }
+                </div>
+            </div>
+        }
+    }
+
+</section>

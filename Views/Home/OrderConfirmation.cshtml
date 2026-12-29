@@ -1,0 +1,48 @@
+
+@model Order
+
+@{
+    Layout = "_PublicLayout";
+    ViewData["Title"] = "Order Confirmed";
+}
+
+<section class="confirmation-section">
+    <div class="confirmation-card">
+        <div class="eyebrow">The Ember Table</div>
+        <h1>Order Received!</h1>
+        <p>Your order has been successfully placed. Our team will review it shortly.</p>
+
+        <div class="confirmation-details">
+            <div>
+                <span>ORDER NUMBER</span>
+                <strong>#@Model.Id.ToString("D4")</strong>
+            </div>
+
+            <div>
+                <span>ORDER TYPE</span>
+                <strong>@Model.OrderType</strong>
+            </div>
+
+            <div>
+                <span>ORDER STATUS</span>
+                <strong>@Model.Status</strong>
+            </div>
+
+            <div>
+                <span>ORDER TOTAL</span>
+                <strong>Rs @Model.Total.ToString("N0")</strong>
+            </div>
+        </div>
+
+        <a class="btn-gold" asp-controller="Home" asp-action="Index">
+            BACK TO HOME
+        </a>
+    </div>
+</section>
+
+@section Scripts {
+    <script>
+        sessionStorage.removeItem("emberTableCart");
+        updateCartCount();
+    </script>
+}

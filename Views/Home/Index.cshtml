@@ -1,0 +1,153 @@
+
+@model IEnumerable<MenuItem>
+
+@{
+    Layout = "_PublicLayout";
+    ViewData["Title"] = "Welcome";
+}
+
+<!-- HERO -->
+<section class="hero">
+    <div class="hero-overlay"></div>
+
+    <div class="hero-content">
+        <div class="eyebrow">THE EMBER TABLE</div>
+
+        <h1>Where Every Meal Becomes a Memory.</h1>
+
+        <p>
+            Thoughtfully prepared dishes, unforgettable flavours
+            and an atmosphere made for meaningful moments.
+        </p>
+
+        <div class="hero-buttons">
+            <a class="btn-gold"
+               asp-controller="Home"
+               asp-action="Menu">
+                EXPLORE OUR MENU
+            </a>
+
+            <a class="btn-outline"
+               asp-controller="Home"
+               asp-action="Reservations">
+                RESERVE A TABLE
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- INTRODUCTION -->
+<section class="section experience-intro">
+    <div class="section-heading">
+        <div class="eyebrow">MORE THAN JUST A MEAL</div>
+        <h2>An Experience Worth Savoring.</h2>
+
+        <p>
+            At The Ember Table, every detail matters.
+            From the atmosphere that welcomes you to the
+            flavours that bring you back, we believe dining
+            should always feel special.
+        </p>
+    </div>
+</section>
+
+<!-- AMBIENCE -->
+<section class="ambience-section">
+    <div class="ambience-image">
+        <img src="/images/restaurant/ambience.jpg"
+             alt="The Ember Table restaurant ambience"
+             loading="lazy" />
+    </div>
+
+    <div class="ambience-content">
+        <div class="eyebrow">THE ART OF DINING</div>
+
+        <h2>Designed for the Moments That Matter.</h2>
+
+        <p>
+            A welcoming setting, thoughtful details and
+            an atmosphere that makes every visit memorable.
+        </p>
+    </div>
+</section>
+
+<!-- FEATURED MENU -->
+<section class="section featured-section">
+    <div class="section-heading">
+        <div class="eyebrow">A TASTE WORTH REMEMBERING</div>
+        <h2>From Our Kitchen.</h2>
+        <p>A glimpse of what awaits you at our table.</p>
+    </div>
+
+    <div class="menu-grid">
+        @foreach (var item in Model.Take(4))
+        {
+            var imagePath = string.IsNullOrWhiteSpace(item.ImagePath)
+                ? "/images/menu/default.jpg"
+                : item.ImagePath;
+
+            <article class="menu-card">
+                <img src="@imagePath"
+                     alt="@item.Name"
+                     loading="lazy" />
+
+                <div class="menu-card-content">
+                    <span class="menu-category">@item.Category</span>
+
+                    <h3>@item.Name</h3>
+
+                    <p class="menu-description">@item.Description</p>
+
+                    <div class="menu-card-bottom">
+                        <span class="menu-price">
+                            Rs @item.Price.ToString("N0")
+                        </span>
+
+                        <button type="button"
+                                class="add-cart-btn"
+                                data-name="@item.Name"
+                                data-price="@item.Price"
+                                data-image="@imagePath"
+                                onclick="addToCart(@item.Id, this.dataset.name, Number(this.dataset.price), this.dataset.image)">
+                            + Add
+                        </button>
+                    </div>
+                </div>
+            </article>
+        }
+    </div>
+
+    <div class="home-menu-link">
+        <a class="btn-gold"
+           asp-controller="Home"
+           asp-action="Menu">
+            DISCOVER THE FULL MENU
+        </a>
+    </div>
+</section>
+
+<!-- RESERVATIONS -->
+<section class="reservation-feature">
+    <div class="reservation-feature-image">
+        <img src="/images/restaurant/reservation.jpg"
+             alt="An elegant dining table prepared for guests"
+             loading="lazy" />
+    </div>
+
+    <div class="reservation-feature-content">
+        <div class="eyebrow">MAKE IT A MOMENT</div>
+
+        <h2>Your Table Is Waiting.</h2>
+
+        <p>
+            Whether it's a quiet dinner or a special celebration,
+            we'd love to welcome you.
+        </p>
+
+        <a class="btn-gold"
+           asp-controller="Home"
+           asp-action="Reservations">
+            RESERVE YOUR TABLE
+        </a>
+    </div>
+</section>
