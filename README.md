@@ -1,94 +1,186 @@
-# Restaurant Operations Management System
+# The Ember Table — Restaurant Operations & Intelligence System
 
-An academic web development and Object-Oriented Programming project by students of UET Lahore.
+A web-based restaurant management application developed using ASP.NET Core MVC, C#, Entity Framework Core and Microsoft SQL Server.
 
-## About the Project
+The system combines restaurant administration functionality with a public-facing restaurant website.
 
-The Restaurant Operations Management System is a web-based application developed using C# and ASP.NET Core MVC. It is designed to simplify restaurant operations by providing a centralized platform for managing menu items, customer orders, reservations, staff accounts, and inventory.
+## Technology Stack
 
-The application uses Microsoft SQL Server for database management and Entity Framework Core for database operations.
-
-## Technologies Used
-
-- **Language:** C#
-- **Framework:** ASP.NET Core MVC (.NET 10)
+- **Backend:** C# and ASP.NET Core MVC
+- **Framework:** .NET 10
+- **Frontend:** HTML, CSS, JavaScript and Razor Views
 - **Database:** Microsoft SQL Server
 - **ORM:** Entity Framework Core
-- **Frontend:** HTML, CSS, JavaScript, Razor Views
-- **Email Service:** MailKit (for OTP verification)
-- **Development Environment:** Visual Studio Code
+- **Authentication:** Cookie-based authentication with email OTP verification
+- **Version Control:** Git and GitHub
 
-## Main Modules
+## Main Features
 
-- **Dashboard:** Overview of restaurant operations and business activity.
-- **Authentication:** Admin and staff login with email OTP verification.
-- **Menu Management:** Manage restaurant menu items and prices.
-- **Order Management:** Handle customer orders and order details.
-- **Reservation Management:** Manage customer reservations.
-- **Staff Management:** Manage staff accounts and access.
-- **Inventory Management:** Track ingredients and stock information.
-- **Analytics:** View business and sales-related information.
+### Public Restaurant Website
+- Restaurant homepage and navigation.
+- Food menu with images and item details.
+- Customer-facing reservation page.
+- Shopping cart and checkout pages.
+- Order confirmation page.
+- Responsive, clean visual design.
 
-## Object-Oriented Programming
+### Administrative Management System
+- Secure login with email OTP verification.
+- Admin and Staff roles with role-based access.
+- Dashboard with database-backed KPIs and revenue analytics.
+- Menu management.
+- Order creation and order-status management.
+- Inventory records and low-stock indicators.
+- Reservation management.
+- Staff account management.
+- Analytics and best-selling item information.
 
-The project applies OOP principles through a structured application architecture, including:
+### Authentication and Security
+- Email-based one-time password verification.
+- Five-minute OTP expiry.
+- Maximum three OTP sends per active challenge.
+- Maximum three incorrect verification attempts.
+- OTP values stored as SHA-256 hashes.
+- Role-based authorization for administrative functionality.
 
-- Classes and objects
-- Encapsulation
-- Separation of responsibilities
-- Model-based data representation
-- Service-based business logic
+**Development note:** The current demonstration uses a configured testing recipient for OTP delivery. Dynamic delivery to each account's registered email can be implemented as a future enhancement.
 
-The application follows the ASP.NET Core MVC architecture, separating models, views, controllers, and services.
+## Requirements
 
-## Database
-
-Microsoft SQL Server is used to store and manage application data.
-
-Main database entities include:
-
-- UserAccounts
-- MenuItems
-- Orders
-- OrderItems
-- Ingredients
-- Reservations
-- OtpChallenges
-
-Entity Framework Core is used to interact with the database through the application's DbContext.
-
-## Security
-
-- Role-based access for Admin and Staff.
-- Email-based OTP verification.
-- Application credentials and sensitive configuration stored using .NET User Secrets.
-
-## Project Setup
-
-**Requirements:**
 - .NET 10 SDK
-- Microsoft SQL Server
-- Visual Studio Code or another compatible IDE
+- Git
+- Microsoft SQL Server or SQL Server LocalDB
+- Visual Studio Code with C# Dev Kit, or Visual Studio
 
-**Run the application:**
+## 1. Clone the Repository
+
+Clone the public website development branch:
+
+```bash
+git clone --branch feature/public-customer-website --single-branch https://github.com/shabia-dev/UET_project_rdbs.git
+```
+
+Open the cloned project folder in VS Code:
+
+```bash
+cd UET_project_rdbs
+code .
+```
+
+## 2. Restore Dependencies
+
+Open a terminal in the directory containing `RestaurantOperations.csproj`.
+
+Run:
 
 ```bash
 dotnet restore
 dotnet build
+```
+
+## 3. Configure SQL Server
+
+The application requires a working SQL Server connection.
+
+Configure `ConnectionStrings:RestaurantDb` in `appsettings.json` to match your local SQL Server installation.
+
+Example for a local SQL Server instance:
+
+```json
+{
+  "ConnectionStrings": {
+    "RestaurantDb": "Server=localhost;Database=RestaurantOperationsDb;Trusted_Connection=True;TrustServerCertificate=True;MultipleActiveResultSets=true"
+  }
+}
+```
+
+Make sure the SQL Server service is running and your Windows account has permission to access the database.
+
+The application uses Entity Framework Core `EnsureCreated` to create the database and tables on first run.
+
+## 4. Configure User Secrets
+
+The initial administrator password must be configured using .NET User Secrets.
+
+From the project directory, run:
+
+```bash
+dotnet user-secrets init
+```
+
+Set the administrator password:
+
+```bash
+dotnet user-secrets set "SeedAdmin:Password" "YOUR_DEVELOPMENT_PASSWORD"
+```
+
+The default administrator email is:
+
+`admin@restaurant.local`
+
+Do not commit real administrator passwords or other credentials to GitHub.
+
+## 5. Configure Email OTP
+
+Email delivery requires SMTP configuration.
+
+The project uses MailKit for sending email.
+
+Configure the email settings required by the application's `EmailSettings` configuration, using .NET User Secrets rather than committing credentials.
+
+For Gmail, SMTP generally uses:
+
+- SMTP server: `smtp.gmail.com`
+- Port: `587`
+- SSL/TLS: enabled
+- Password: Google App Password
+
+Never use or commit your normal Gmail password.
+
+The OTP testing recipient is configured separately in the development setup.
+
+## 6. Run the Application
+
+Set the development environment in PowerShell:
+
+```powershell
+$env:ASPNETCORE_ENVIRONMENT = "Development"
+```
+
+Start the application:
+
+```bash
 dotnet run
 ```
 
-Configure the SQL Server connection string and required application secrets before running the project.
+Open the local URL displayed in the terminal.
 
-## Group Members / Collaborators
+## Project Structure
 
-- **SHABIA HAIDER** – 2026(S)-BDA-25
-- **BISMAH ATIF** – 2026(S)-BDA-33
-- **HADIA ARSHAD** – 2026(S)-BDA-34
-- **AYESHA SAJJAD** – 2026(S)-BDA-41
+| Directory / File | Purpose |
+|---|---|
+| Controllers | Handle incoming requests and application workflows |
+| Models | Define application data entities |
+| Data | Database context and data seeding |
+| Services | Authentication, OTP and email functionality |
+| ViewModels | Models used to transfer data between controllers and views |
+| Views | Razor pages and application interfaces |
+| wwwroot | CSS, JavaScript, images and other static assets |
+| appsettings.json | Application configuration |
 
-## Institution
+## Important Development Notes
 
-University of Engineering and Technology (UET), Lahore
+- The public-facing website and administrative management system are part of the same ASP.NET Core MVC application.
+- Administrative functionality is protected through authentication and role-based authorization.
+- OTP verification currently uses a configured testing recipient.
+- Automatic ingredient deduction based on recipes is not implemented.
+- Advanced table allocation and reservation workflows are future enhancements.
+- The application should be tested using the actual local database and configuration before deployment.
 
-OOP Lab Project — Fall 2026
+## Contributors
+
+Developed as a group academic project.
+
+**Project:** The Ember Table — Restaurant Operations & Intelligence System
+
+**Repository:** https://github.com/shabia-dev/UET_project_rdbs.git
