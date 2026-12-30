@@ -19,7 +19,7 @@ The system combines restaurant administration functionality with a public-facing
 ### Public Restaurant Website
 - Restaurant homepage and navigation.
 - Food menu with images and item details.
-- Customer-facing reservation page.
+- Online reservation page.
 - Shopping cart and checkout pages.
 - Order confirmation page.
 - Responsive, clean visual design.
@@ -40,10 +40,8 @@ The system combines restaurant administration functionality with a public-facing
 - Five-minute OTP expiry.
 - Maximum three OTP sends per active challenge.
 - Maximum three incorrect verification attempts.
-- OTP values stored as SHA-256 hashes.
 - Role-based authorization for administrative functionality.
 
-**Development note:** The current demonstration uses a configured testing recipient for OTP delivery. Dynamic delivery to each account's registered email can be implemented as a future enhancement.
 
 ## Requirements
 
@@ -51,109 +49,6 @@ The system combines restaurant administration functionality with a public-facing
 - Git
 - Microsoft SQL Server or SQL Server LocalDB
 - Visual Studio Code with C# Dev Kit, or Visual Studio
-
-## 1. Clone the Repository
-
-Clone the public website development branch:
-
-```bash
-git clone --branch feature/public-customer-website --single-branch https://github.com/shabia-dev/UET_project_rdbs.git
-```
-
-Open the cloned project folder in VS Code:
-
-```bash
-cd UET_project_rdbs
-code .
-```
-
-## 2. Restore Dependencies
-
-Open a terminal in the directory containing `RestaurantOperations.csproj`.
-
-Run:
-
-```bash
-dotnet restore
-dotnet build
-```
-
-## 3. Configure SQL Server
-
-The application requires a working SQL Server connection.
-
-Configure `ConnectionStrings:RestaurantDb` in `appsettings.json` to match your local SQL Server installation.
-
-Example for a local SQL Server instance:
-
-```json
-{
-  "ConnectionStrings": {
-    "RestaurantDb": "Server=localhost;Database=RestaurantOperationsDb;Trusted_Connection=True;TrustServerCertificate=True;MultipleActiveResultSets=true"
-  }
-}
-```
-
-Make sure the SQL Server service is running and your Windows account has permission to access the database.
-
-The application uses Entity Framework Core `EnsureCreated` to create the database and tables on first run.
-
-## 4. Configure User Secrets
-
-The initial administrator password must be configured using .NET User Secrets.
-
-From the project directory, run:
-
-```bash
-dotnet user-secrets init
-```
-
-Set the administrator password:
-
-```bash
-dotnet user-secrets set "SeedAdmin:Password" "YOUR_DEVELOPMENT_PASSWORD"
-```
-
-The default administrator email is:
-
-`admin@restaurant.local`
-
-Do not commit real administrator passwords or other credentials to GitHub.
-
-## 5. Configure Email OTP
-
-Email delivery requires SMTP configuration.
-
-The project uses MailKit for sending email.
-
-Configure the email settings required by the application's `EmailSettings` configuration, using .NET User Secrets rather than committing credentials.
-
-For Gmail, SMTP generally uses:
-
-- SMTP server: `smtp.gmail.com`
-- Port: `587`
-- SSL/TLS: enabled
-- Password: Google App Password
-
-Never use or commit your normal Gmail password.
-
-The OTP testing recipient is configured separately in the development setup.
-
-## 6. Run the Application
-
-Set the development environment in PowerShell:
-
-```powershell
-$env:ASPNETCORE_ENVIRONMENT = "Development"
-```
-
-Start the application:
-
-```bash
-dotnet run
-```
-
-Open the local URL displayed in the terminal.
 
 ## Project Structure
 
@@ -172,10 +67,6 @@ Open the local URL displayed in the terminal.
 
 - The public-facing website and administrative management system are part of the same ASP.NET Core MVC application.
 - Administrative functionality is protected through authentication and role-based authorization.
-- OTP verification currently uses a configured testing recipient.
-- Automatic ingredient deduction based on recipes is not implemented.
-- Advanced table allocation and reservation workflows are future enhancements.
-- The application should be tested using the actual local database and configuration before deployment.
 
 ## Contributors
 
